@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white shadow-sm">
+            <div class="card-body text-center">
+                <h6 class="card-title">Total em Campo</h6>
+                <h2 class="display-6 fw-bold">{{ total }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-warning text-dark shadow-sm">
+            <div class="card-body text-center">
+                <h6 class="card-title">Atenção (< 8h)</h6>
+                <h2 class="display-6 fw-bold">{{ atencao }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-danger text-white shadow-sm">
+            <div class="card-body text-center">
+                <h6 class="card-title">Atrasados</h6>
+                <h2 class="display-6 fw-bold">{{ atrasados }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Painel de Controle - Empréstimos</h2>
+    <div class="d-flex gap-2">
+        <form action="{{ url_for('main.index') }}" method="GET" class="d-flex">
+            <input type="text" name="search" class="form-control me-2" placeholder="Buscar ativo ou chamado..." value="{{ request.args.get('search', '') }}">
+            <button type="submit" class="btn btn-outline-secondary">🔍</button>
+        </form>
+        <a href="{{ url_for('main.novo_emprestimo') }}" class="btn btn-primary">+ Novo Registro</a>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Status</th>
+                    <th>Chamado</th>
+                    <th>Equipamento</th>
+                    <th>Colaborador</th>
+                    <th>Vencimento</th>
+                    <th class="text-center">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for emp in emprestimos %}
+                <tr>
+                    <td>
+                        <span class="badge bg-{{ emp.cor_status }}">
+                            {{ 'Atrasado' if emp.cor_status == 'danger' else 'Atenção' if emp.cor_status == 'warning' else 'No Prazo' }}
+                        </span>
+                    </td>
+                    <td><strong>#{{ emp.chamado }}</strong></td>
+                    <td>
+                        {{ emp.nome_equipamento }}<br>
+                        <small class="text-muted">{{ emp.tipo_equipamento }}</small>
+                    </td>
+                    <td>
+                        <span class="fw-semibold text-dark">{{ emp.colaborador }}</span>
+                    </td>
+                    <td>{{ emp.data_vencimento.strftime('%d/%m/%y %H:%M') }}</td>
+                    
+                    <td class="text-center">
+                        <div class="btn-group shadow-sm" role="group">
+                            <a href="{{ url_for('main.dar_baixa', id=emp.id) }}" 
+                               class="btn btn-sm btn-success" 
+                               onclick="return confirm('Confirmar devolução do equipamento?')">
+                               Baixa
+                            </a>
+                            <a href="{{ url_for('main.editar_emprestimo', id=emp.id) }}" 
+                               class="btn btn-sm btn-outline-primary">
+                               Editar
+                            </a>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" 
+                                    data-bs-toggle="modal" data-bs-target="#modalProrrogar{{emp.id}}">
+                                Prorrogar
+                            </button>
+                        </div>
+
+                        <div class="modal fade" id="modalProrrogar{{emp.id}}" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <form action="{{ url_for('main.prorrogar', id=emp.id) }}" method="POST" class="modal-content text-start">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Prorrogar: {{ emp.nome_equipamento }}</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <label class="form-label">Nova Data e Hora de Vencimento:</label>
+                                        <input type="datetime-local" name="nova_data" class="form-control" 
+                                               value="{{ emp.data_vencimento.strftime('%Y-%m-%dT%H:%M') }}" required>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                                        <button type="submit" class="btn btn-primary">Salvar Novo Prazo</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </td>
+                    </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">Nenhum empréstimo ativo encontrado.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

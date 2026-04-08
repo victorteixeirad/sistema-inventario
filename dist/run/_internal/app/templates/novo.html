@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center animate__animated animate__fadeInUp">
+    <div class="col-md-6">
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm animate__animated animate__shakeX" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="card shadow border-0">
+            <div class="card-header bg-primary text-white p-3">
+                <h5 class="mb-0 fw-bold">📦 Novo Registro de Empréstimo</h5>
+            </div>
+            <div class="card-body p-4">
+                <form action="{{ url_for('main.novo_emprestimo') }}" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Número do Chamado</label>
+                        <input type="text" name="chamado" class="form-control" placeholder="Ex: 12345" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Tipo de Equipamento</label>
+                        <select name="tipo_equipamento" class="form-select" required>
+                            <option value="" selected disabled>Selecione o tipo...</option>
+                            <option value="Notebook">Notebook (NCOSABL)</option>
+                            <option value="Desktop">Desktop (DCOSABL)</option>
+                            <option value="Monitor">Monitor</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Número do Ativo Fixo</label>
+                        <input type="text" name="ativo_fixo" class="form-control" placeholder="Apenas os números" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Nome do Colaborador</label>
+                        <input type="text" name="colaborador" class="form-control" placeholder="Nome completo" required>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Data e Hora de Devolução</label>
+                        <input type="datetime-local" name="data_vencimento" class="form-control" required>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">Salvar Empréstimo</button>
+                        <a href="{{ url_for('main.index') }}" class="btn btn-light">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">Editar Registro: {{ emp.nome_equipamento }}</div>
+            <div class="card-body">
+                <form action="{{ url_for('main.editar_emprestimo', id=emp.id) }}" method="POST">
+                    <div class="mb-3">
+                        <label>Chamado</label>
+                        <input type="text" name="chamado" class="form-control" value="{{ emp.chamado }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Ativo Fixo (apenas números)</label>
+                        <input type="text" name="ativo_fixo" class="form-control" value="{{ emp.ativo_fixo }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Colaborador</label>
+                        <input type="text" name="colaborador" class="form-control" value="{{ emp.colaborador }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Vencimento</label>
+                        <input type="datetime-local" name="data_vencimento" class="form-control" value="{{ emp.data_vencimento.strftime('%Y-%m-%dT%H:%M') }}" required>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+                        <a href="{{ url_for('main.index') }}" class="btn btn-light">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

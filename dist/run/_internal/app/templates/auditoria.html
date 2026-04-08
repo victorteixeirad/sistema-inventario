@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 animate__animated animate__fadeIn">
+    <h2 class="fw-bold text-dark">Histórico de Auditoria</h2>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('main.export_csv') }}" class="btn btn-outline-success d-flex align-items-center shadow-sm">
+            <span class="me-2">📊</span> Baixar Relatório (CSV)
+        </a>
+        <a href="{{ url_for('main.index') }}" class="btn btn-dark shadow-sm">Voltar ao Painel</a>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 animate__animated animate__fadeInUp">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">Chamado</th>
+                    <th>Equipamento</th>
+                    <th>Colaborador</th>
+                    <th>Data Saída</th>
+                    <th class="pe-4">Data Devolução</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr class="border-bottom">
+                    <td class="ps-4"><span class="badge bg-secondary opacity-75">#{{ log.chamado }}</span></td>
+                    <td class="fw-semibold text-primary">{{ log.nome_equipamento }}</td>
+                    <td class="text-dark">{{ log.colaborador }}</td>
+                    <td class="text-muted small">{{ log.data_saida.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td class="pe-4 fw-medium">{{ log.data_devolucao.strftime('%d/%m/%Y %H:%M') }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-5">
+                        <div class="fs-1 opacity-25">📁</div>
+                        <p>Nenhum registro no histórico de auditoria.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
